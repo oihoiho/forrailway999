@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Max Beullens is a web designer and developer. A cinematic film made entirely from particles gives way to a minimal portfolio of websites, interfaces and interactive experiences."
+    />
+    <meta property="og:title" content="Max Beullens — Designer. Developer. Creator." />
+    <meta
+      property="og:description"
+      content="An experimental portfolio without a website. Scroll through a particle film, then step into the work."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Max Beullens — Web Designer &amp; Developer</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+    </style>
+    <noscript>
+      <style>
+        .film-track,
+        .film-layer,
+        .film-ui,
+        .film-flash {
+          display: none !important;
+        }
+        .site-header {
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        .portfolio-hero {
+          --reveal: 1 !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
