@@ -1,4 +1,5 @@
 import { SCENES } from '../engine/timeline';
+import { site } from '../data/portfolio';
 
 interface FilmOverlayProps {
   scene: number;
@@ -7,6 +8,8 @@ interface FilmOverlayProps {
   onToggleSound: () => void;
   onScrollCue: () => void;
   onJump: (scene: number) => void;
+  atStart: boolean;
+  onEnter: () => void;
 }
 
 export default function FilmOverlay({
@@ -16,12 +19,28 @@ export default function FilmOverlay({
   onToggleSound,
   onScrollCue,
   onJump,
+  atStart,
+  onEnter,
 }: FilmOverlayProps) {
   const isHidden = disabled || scene >= 6;
   const tabIndex = isHidden ? -1 : 0;
 
   return (
     <div className={`film-ui${isHidden ? ' is-hidden' : ''}`} aria-hidden={isHidden}>
+      <div className={`welcome${atStart ? '' : ' is-gone'}`}>
+        <p className="welcome-name">{site.name}</p>
+        <p className="welcome-role">Web designer &amp; developer</p>
+        <div className="welcome-actions">
+          <button type="button" className="btn btn-solid" onClick={onEnter} tabIndex={tabIndex}>
+            Enter with sound
+          </button>
+          <button type="button" className="btn btn-line" onClick={() => onJump(SCENES.length - 1)} tabIndex={tabIndex}>
+            Skip to portfolio
+          </button>
+        </div>
+        <p className="welcome-hint">or scroll to begin</p>
+      </div>
+
       <button
         type="button"
         className={`sound-toggle${soundOn ? ' is-on' : ''}`}
