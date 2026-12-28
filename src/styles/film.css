@@ -76,6 +76,57 @@
   opacity: 0;
 }
 
+.welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 24px;
+  text-align: center;
+  opacity: var(--cue-opacity, 0);
+  transition: visibility 0.3s;
+}
+
+.welcome.is-gone {
+  visibility: hidden;
+}
+
+.welcome-name {
+  font-size: clamp(2.2rem, 6vw, 4.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.welcome-role,
+.welcome-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.welcome-actions .btn {
+  pointer-events: auto;
+}
+
+.welcome-hint {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
 .sound-toggle {
   position: absolute;
   top: calc(22px + env(safe-area-inset-top));

@@ -13,6 +13,25 @@ function getFilmRange(track: HTMLElement | null): number {
   return Math.max(1, track.offsetHeight);
 }
 
+const MUTED_KEY = 'soundtrack-muted';
+
+// Storage can be unavailable (private mode, blocked cookies), so both helpers fail quietly.
+function readMuted(): boolean {
+  try {
+    return window.localStorage.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveMuted(muted: boolean): void {
+  try {
+    window.localStorage.setItem(MUTED_KEY, muted ? '1' : '0');
+  } catch {
+    /* the choice lasts for this visit only */
+  }
+}
+
 export default function App() {
   const initialReduced =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,12 +40,13 @@ export default function App() {
   const [scene, setScene] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [filmFailed, setFilmFailed] = useState(false);
+  const [atStart, setAtStart] = useState(true);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<ParticleEngine | null>(null);
   const soundtrackRef = useRef<Soundtrack | null>(null);
-  const userMutedRef = useRef(false);
+  const userMutedRef = useRef(readMuted());
   const sceneRef = useRef(0);
   const reducedRef = useRef(reducedMotion);
   const soundOnRef = useRef(soundOn);
@@ -37,7 +57,15 @@ export default function App() {
 
   // Create the audio engine (silent until a user gesture).
   useEffect(() => {
-    soundtrackRef.current = new Soundtrack();
+    const soundtrack = new Soundtrack();
+    soundtrackRef.current = soundtrack;
+    // Sound is on by default. Browsers that block autoplay hold this until the
+    // first click, tap or key press.
+    if (!userMutedRef.current) {
+      void soundtrack.enable().then((ok) => {
+        if (ok && !userMutedRef.current && sceneRef.current < 6) setSoundOn(true);
+      });
+    }
     return () => {
       soundtrackRef.current?.disable();
       soundtrackRef.current = null;
@@ -123,11 +151,13 @@ export default function App() {
     if (!soundtrack) return;
     if (soundOnRef.current) {
       userMutedRef.current = true;
+      saveMuted(true);
       soundtrack.disable();
       setSoundOn(false);
       return;
     }
     userMutedRef.current = false;
+    saveMuted(false);
     const ok = await soundtrack.enable();
     setSoundOn(ok);
   }, []);
@@ -156,7 +186,12 @@ export default function App() {
       if (target?.closest('button, a, input, textarea, select')) return;
       tryStart();
     };
-    const onTouchStart = () => tryStart();
+    // Taps on buttons and links handle sound themselves.
+    const onTouchStart = (event: TouchEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest('button, a, input, textarea, select')) return;
+      tryStart();
+    };
 
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('keydown', onKeyDown, { passive: true });
@@ -180,6 +215,21 @@ export default function App() {
     },
     [],
   );
+
+  // The welcome screen only takes clicks while the visitor is at the very top.
+  useEffect(() => {
+    const onScroll = () => setAtStart(window.scrollY < getFilmRange(trackRef.current) * 0.02);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleEnter = useCallback(() => {
+    userMutedRef.current = false;
+    saveMuted(false);
+    void soundtrackRef.current?.enable().then((ok) => setSoundOn(ok));
+    scrollToProgress(0.08);
+  }, [scrollToProgress]);
 
   const handleScrollCue = useCallback(() => {
     scrollToProgress(0.08);
@@ -221,6 +271,8 @@ export default function App() {
         }}
         onScrollCue={handleScrollCue}
         onJump={handleJump}
+        atStart={atStart}
+        onEnter={handleEnter}
       />
 
       <header className="site-header">
