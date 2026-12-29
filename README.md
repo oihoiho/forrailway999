@@ -1,6 +1,6 @@
 # Max Beullens — A Portfolio Without a Website
 
-An experimental portfolio for a web designer and developer. A scroll-driven film, made live from thousands of WebGL particles and procedural Web Audio, tells the story first. Only at the final reveal does it turn into the portfolio: introduction, selected work, capabilities and contact.
+A scroll-driven film, made live from thousands of WebGL particles and procedural Web Audio, tells the story first. Only at the final reveal does it turn into the portfolio: introduction, selected work, capabilities and contact.
 
 - **Stack:** Vite 8, React 19, TypeScript, Three.js (WebGL2), Web Audio API, CSS.
 - **Hosting:** Cloudflare Pages (static files only, no Functions, no paid backend).
